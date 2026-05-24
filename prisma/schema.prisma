@@ -1,0 +1,244 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  MENTOR
+  STUDENT
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users User[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  firstName    String?
+  lastName     String?
+  age          Int?
+  gender       String?
+  phone        String?
+  avatar       String?
+  role         Role     @default(STUDENT)
+  isActive     Boolean  @default(true)
+  refreshToken String?
+
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  enrollments    Enrollment[]
+  testAttempts   TestAttempt[]
+  certificates   Certificate[]
+  reviews        Review[]
+  lessonProgress LessonProgress[]
+  mentoredCourses Course[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([username])
+  @@index([email])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses Course[]
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  price       Float?
+  isPublished Boolean  @default(false)
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  mentorId String
+  mentor   User @relation(fields: [mentorId], references: [id], onDelete: Restrict)
+
+  lessons     Lesson[]
+  reviews     Review[]
+  tests       Test[]
+  enrollments Enrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([mentorId])
+}
+
+model Lesson {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  order       Int      @default(1)
+  videoUrl    String?
+
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  progress LessonProgress[]
+  tests    Test[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Float
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id        Int       @id @default(autoincrement())
+  watched   Boolean   @default(false)
+  watchedAt DateTime?
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId Int
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+model Test {
+  id        Int      @id @default(autoincrement())
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  lessonId Int?
+  lesson   Lesson? @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  questions Question[]
+  attempts  TestAttempt[]
+
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+model Question {
+  id            Int      @id @default(autoincrement())
+  text          String
+  type          String
+  options       Json?
+  correctAnswer String?
+  order         Int      @default(1)
+  imageUrl      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  testId Int
+  test   Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  answers TestAnswer[]
+
+  @@index([testId])
+}
+
+model TestAttempt {
+  id          Int      @id @default(autoincrement())
+  score       Int
+  percentage  Float
+  timeTaken   Int      @default(0)
+  combo       Int      @default(0)
+  aiAnalysis  String?
+  completedAt DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  testId Int
+  test   Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  answers TestAnswer[]
+
+  @@index([userId])
+  @@index([testId])
+}
+
+model TestAnswer {
+  id         Int     @id @default(autoincrement())
+  userAnswer String
+  isCorrect  Boolean @default(false)
+  aiScore    Float?
+  timeTaken  Int     @default(0)
+
+  attemptId Int
+  attempt   TestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+model Certificate {
+  id        Int      @id @default(autoincrement())
+  title     String
+  issuedAt  DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
