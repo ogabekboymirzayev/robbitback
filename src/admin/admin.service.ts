@@ -78,7 +78,7 @@ export class AdminService {
         branch: { select: { id: true, name: true, address: true } },
       },
     });
-    if (!user) throw new NotFoundException('User not found');
+    if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
     return user;
   }
 
@@ -86,16 +86,16 @@ export class AdminService {
     const target = await this.prisma.user.findUnique({
       where: { id: targetId },
     });
-    if (!target) throw new NotFoundException('User not found');
+    if (!target) throw new NotFoundException('Foydalanuvchi topilmadi');
 
     // Prevent self-deactivation
     if (target.id === requesterId) {
-      throw new ForbiddenException('You cannot deactivate your own account');
+      throw new ForbiddenException('O‘zingizning hisobingizni faolsizlantira olmaysiz');
     }
 
     // Protect other super_admins
     if (target.role === Role.SUPER_ADMIN) {
-      throw new ForbiddenException('Cannot deactivate a super admin');
+      throw new ForbiddenException('Super adminni faolsizlantirib bo‘lmaydi');
     }
 
     const updated = await this.prisma.user.update({
@@ -105,7 +105,7 @@ export class AdminService {
     });
 
     return {
-      message: `User ${updated.username} is now ${updated.isActive ? 'active' : 'inactive'}`,
+      message: `Foydalanuvchi ${updated.username} holati ${updated.isActive ? 'faol' : 'faolsiz'} bo‘ldi`,
       user: updated,
     };
   }
@@ -114,7 +114,7 @@ export class AdminService {
     const target = await this.prisma.user.findUnique({
       where: { id: targetId },
     });
-    if (!target) throw new NotFoundException('User not found');
+    if (!target) throw new NotFoundException('Foydalanuvchi topilmadi');
 
     const passwordHash = await bcrypt.hash(dto.newPassword, 10)
 
@@ -126,7 +126,7 @@ export class AdminService {
       },
     });
 
-    return { message: 'Password reset successfully. All sessions invalidated.' };
+    return { message: 'Parol muvaffaqiyatli tiklandi. Barcha sessiyalar bekor qilindi.' };
   }
 
   async changeRole(
@@ -137,10 +137,10 @@ export class AdminService {
     const target = await this.prisma.user.findUnique({
       where: { id: targetId },
     });
-    if (!target) throw new NotFoundException('User not found');
+    if (!target) throw new NotFoundException('Foydalanuvchi topilmadi');
 
     if (target.id === requesterId) {
-      throw new ForbiddenException('You cannot change your own role');
+      throw new ForbiddenException('O‘zingizning rolingizni o‘zgartira olmaysiz');
     }
 
     const updated = await this.prisma.user.update({
@@ -150,7 +150,7 @@ export class AdminService {
     });
 
     return {
-      message: `Role updated to ${dto.role}`,
+      message: `Rol yangilandi: ${dto.role}`,
       user: updated,
     };
   }
@@ -218,7 +218,7 @@ export class AdminService {
       where: { id },
       include: { _count: { select: { users: true } } },
     });
-    if (!branch) throw new NotFoundException('Branch not found');
+    if (!branch) throw new NotFoundException('Filial topilmadi');
     return branch;
   }
 
@@ -226,7 +226,7 @@ export class AdminService {
     const existing = await this.prisma.branch.findUnique({
       where: { name: dto.name },
     });
-    if (existing) throw new ConflictException('Branch with this name already exists');
+    if (existing) throw new ConflictException('Bu nomdagi filial allaqachon mavjud');
 
     return this.prisma.branch.create({ data: dto });
   }
@@ -238,7 +238,7 @@ export class AdminService {
       const conflict = await this.prisma.branch.findFirst({
         where: { name: dto.name, NOT: { id } },
       });
-      if (conflict) throw new ConflictException('Branch name already taken');
+      if (conflict) throw new ConflictException('Filial nomi allaqachon band');
     }
 
     return this.prisma.branch.update({ where: { id }, data: dto });
@@ -253,11 +253,11 @@ export class AdminService {
 
     if (usersInBranch > 0) {
       throw new ConflictException(
-        `Cannot delete branch: ${usersInBranch} users are assigned to it`,
+        `Filialni o‘chirib bo‘lmaydi: unga ${usersInBranch} ta foydalanuvchi biriktirilgan`,
       );
     }
 
     await this.prisma.branch.delete({ where: { id } });
-    return { message: 'Branch deleted successfully' };
+    return { message: 'Filial muvaffaqiyatli o‘chirildi' };
   }
 }

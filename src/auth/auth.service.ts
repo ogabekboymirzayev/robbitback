@@ -28,14 +28,14 @@ export class AuthService {
     if (existingUser) {
       const field =
         existingUser.username === dto.username ? 'username' : 'email';
-      throw new ConflictException(`This ${field} is already taken`);
+      throw new ConflictException(`Bu ${field} allaqachon band qilingan`);
     }
 
     if (dto.branchId) {
       const branch = await this.prisma.branch.findUnique({
         where: { id: dto.branchId },
       });
-      if (!branch) throw new NotFoundException('Branch not found');
+      if (!branch) throw new NotFoundException('Filial topilmadi');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10)
@@ -72,16 +72,16 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Login yoki parol noto‘g‘ri');
     }
 
     if (!user.isActive) {
-      throw new ForbiddenException('Your account has been deactivated');
+      throw new ForbiddenException('Hisobingiz faolsizlantirilgan');
     }
 
     const passwordMatch = await bcrypt.compare(dto.password, user.passwordHash);
     if (!passwordMatch) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Login yoki parol noto‘g‘ri');
     }
 
     const tokens = await this.generateTokens(user.id, user.username, user.role);
@@ -105,7 +105,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
 
     if (!user || !user.refreshToken) {
-      throw new UnauthorizedException('Access denied');
+      throw new UnauthorizedException('Kirish rad etildi');
     }
 
     const tokenMatch = await bcrypt.compare(
@@ -113,7 +113,7 @@ export class AuthService {
       user.refreshToken,
     );
     if (!tokenMatch) {
-      throw new UnauthorizedException('Refresh token invalid or expired');
+      throw new UnauthorizedException('Yangilash tokeni yaroqsiz yoki muddati tugagan');
     }
 
     const tokens = await this.generateTokens(user.id, user.username, user.role);
@@ -129,7 +129,7 @@ export class AuthService {
       where: { id: userId },
       data: { refreshToken: null },
     });
-    return { message: 'Logged out successfully' };
+    return { message: 'Muvaffaqiyatli chiqildi' };
   }
 
   // ─── Me ──────────────────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ export class AuthService {
       },
     });
 
-    if (!user) throw new NotFoundException('User not found');
+    if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
     return user;
   }
 

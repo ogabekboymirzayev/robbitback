@@ -12,12 +12,12 @@ import * as path from 'path';
 export class LessonsService {
   constructor(private prisma: PrismaService) {}
 
-  async create(dto: CreateLessonDto, userId: number, role: string) {
+  async create(dto: CreateLessonDto, userId: string, role: string) {
     const course = await this.prisma.course.findUnique({
       where: { id: dto.courseId },
     });
     if (!course) throw new NotFoundException('Kurs topilmadi');
-    if (role !== 'super_admin' && course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && course.mentorId !== userId) {
       throw new ForbiddenException('Siz bu kursga dars qo\'sha olmaysiz');
     }
     return this.prisma.lesson.create({ data: dto });
@@ -39,7 +39,7 @@ export class LessonsService {
   async update(
     id: number,
     dto: UpdateLessonDto,
-    userId: number,
+    userId: string,
     role: string,
   ) {
     const lesson = await this.prisma.lesson.findUnique({
@@ -47,19 +47,19 @@ export class LessonsService {
       include: { course: true },
     });
     if (!lesson) throw new NotFoundException('Dars topilmadi');
-    if (role !== 'super_admin' && lesson.course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && lesson.course.mentorId !== userId) {
       throw new ForbiddenException('Siz bu darsni tahrirlay olmaysiz');
     }
     return this.prisma.lesson.update({ where: { id }, data: dto });
   }
 
-  async remove(id: number, userId: number, role: string) {
+  async remove(id: number, userId: string, role: string) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id },
       include: { course: true },
     });
     if (!lesson) throw new NotFoundException('Dars topilmadi');
-    if (role !== 'super_admin' && lesson.course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && lesson.course.mentorId !== userId) {
       throw new ForbiddenException('Siz bu darsni o\'chira olmaysiz');
     }
     // Delete video file if exists
@@ -70,13 +70,13 @@ export class LessonsService {
     return this.prisma.lesson.delete({ where: { id } });
   }
 
-  async uploadVideo(id: number, filename: string, userId: number, role: string) {
+  async uploadVideo(id: number, filename: string, userId: string, role: string) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id },
       include: { course: true },
     });
     if (!lesson) throw new NotFoundException('Dars topilmadi');
-    if (role !== 'super_admin' && lesson.course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && lesson.course.mentorId !== userId) {
       throw new ForbiddenException('Ruxsat yo\'q');
     }
     // Remove old video if exists
@@ -88,7 +88,7 @@ export class LessonsService {
     return this.prisma.lesson.update({ where: { id }, data: { videoUrl } });
   }
 
-  async markProgress(lessonId: number, userId: number) {
+  async markProgress(lessonId: number, userId: string) {
     return this.prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       create: { userId, lessonId, watched: true, watchedAt: new Date() },
@@ -96,7 +96,7 @@ export class LessonsService {
     });
   }
 
-  async getCourseProgress(courseId: number, userId: number) {
+  async getCourseProgress(courseId: number, userId: string) {
     const [total, watched] = await Promise.all([
       this.prisma.lesson.count({ where: { courseId } }),
       this.prisma.lessonProgress.count({

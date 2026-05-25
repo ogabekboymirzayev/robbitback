@@ -30,9 +30,9 @@ export class AuthController {
   // POST /auth/register
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Register a new student account' })
-  @ApiResponse({ status: 201, description: 'Registered successfully' })
-  @ApiResponse({ status: 409, description: 'Username or email already taken' })
+  @ApiOperation({ summary: 'Yangi talaba hisobini ro‘yxatdan o‘tkazish' })
+  @ApiResponse({ status: 201, description: 'Muvaffaqiyatli ro‘yxatdan o‘tildi' })
+  @ApiResponse({ status: 409, description: 'Foydalanuvchi nomi yoki email allaqachon band' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
@@ -41,9 +41,9 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  @ApiOperation({ summary: 'Login (max 10 requests per 15 minutes)' })
-  @ApiResponse({ status: 200, description: 'Login successful' })
-  @ApiResponse({ status: 401, description: 'Invalid credentials' })
+  @ApiOperation({ summary: 'Kirish (15 daqiqada ko‘pi bilan 10 ta so‘rov)' })
+  @ApiResponse({ status: 200, description: 'Kirish muvaffaqiyatli' })
+  @ApiResponse({ status: 401, description: 'Login yoki parol noto‘g‘ri' })
   @ApiBody({ type: LoginDto })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
@@ -54,9 +54,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtRefreshGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Refresh access token using refresh token' })
-  @ApiResponse({ status: 200, description: 'New tokens issued' })
-  @ApiResponse({ status: 401, description: 'Invalid or expired refresh token' })
+  @ApiOperation({ summary: 'Refresh token orqali access token yangilash' })
+  @ApiResponse({ status: 200, description: 'Yangi tokenlar berildi' })
+  @ApiResponse({ status: 401, description: 'Refresh token yaroqsiz yoki muddati tugagan' })
   refreshTokens(@CurrentUser() user: any) {
     return this.authService.refreshTokens(user.id, user.refreshToken);
   }
@@ -66,8 +66,8 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAccessGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Logout — invalidate refresh token' })
-  @ApiResponse({ status: 200, description: 'Logged out' })
+  @ApiOperation({ summary: 'Chiqish — refresh tokenni bekor qilish' })
+  @ApiResponse({ status: 200, description: 'Muvaffaqiyatli chiqildi' })
   logout(@CurrentUser('id') userId: string) {
     return this.authService.logout(userId);
   }
@@ -76,9 +76,9 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAccessGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get current authenticated user profile' })
-  @ApiResponse({ status: 200, description: 'User profile returned' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiOperation({ summary: 'Joriy autentifikatsiyadan o‘tgan foydalanuvchi profilini olish' })
+  @ApiResponse({ status: 200, description: 'Foydalanuvchi profili qaytarildi' })
+  @ApiResponse({ status: 401, description: 'Ruxsat yo‘q' })
   getMe(@CurrentUser('id') userId: string) {
     return this.authService.getMe(userId);
   }

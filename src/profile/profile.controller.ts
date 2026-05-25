@@ -4,7 +4,7 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -38,14 +38,14 @@ export class ProfileController {
 
   @Get('me')
   @ApiOperation({ summary: '[Auth] Mening profilim' })
-  getProfile(@CurrentUser('id') userId: number) {
+  getProfile(@CurrentUser('id') userId: string) {
     return this.profileService.getProfile(userId);
   }
 
   @Patch('me')
   @ApiOperation({ summary: '[Auth] Profilni yangilash' })
   updateProfile(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Body() dto: UpdateProfileDto,
   ) {
     return this.profileService.updateProfile(userId, dto);
@@ -54,7 +54,7 @@ export class ProfileController {
   @Patch('me/password')
   @ApiOperation({ summary: '[Auth] Parolni o\'zgartirish' })
   changePassword(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Body() dto: ChangePasswordDto,
   ) {
     return this.profileService.changePassword(userId, dto);
@@ -82,7 +82,7 @@ export class ProfileController {
     }),
   )
   uploadAvatar(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.profileService.uploadAvatar(userId, file.filename);
@@ -90,14 +90,14 @@ export class ProfileController {
 
   @Delete('me/avatar')
   @ApiOperation({ summary: '[Auth] Avatarni o\'chirish' })
-  deleteAvatar(@CurrentUser('id') userId: number) {
+  deleteAvatar(@CurrentUser('id') userId: string) {
     return this.profileService.deleteAvatar(userId);
   }
 
   @Get('me/test-history')
   @ApiOperation({ summary: '[Auth] Test tarixi' })
   getTestHistory(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
   ) {
@@ -106,14 +106,14 @@ export class ProfileController {
 
   @Get('me/certificates')
   @ApiOperation({ summary: '[Auth] Mening sertifikatlarim' })
-  getCertificates(@CurrentUser('id') userId: number) {
+  getCertificates(@CurrentUser('id') userId: string) {
     return this.profileService.getCertificates(userId);
   }
 
   // ADMIN endpoints
   @Get('users')
   @UseGuards(RolesGuard)
-  @Roles('super_admin')
+  @Roles('SUPER_ADMIN')
   @ApiOperation({ summary: '[SuperAdmin] Barcha foydalanuvchilar' })
   getAllUsers(
     @Query('page') page?: number,
@@ -125,10 +125,10 @@ export class ProfileController {
 
   @Patch('users/:id/role')
   @UseGuards(RolesGuard)
-  @Roles('super_admin')
+  @Roles('SUPER_ADMIN')
   @ApiOperation({ summary: '[SuperAdmin] Foydalanuvchi rolini o\'zgartirish' })
   changeRole(
-    @Param('id', ParseIntPipe) targetId: number,
+    @Param('id', ParseUUIDPipe) targetId: string,
     @Body('role') role: string,
   ) {
     return this.profileService.changeUserRole(targetId, role);

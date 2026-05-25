@@ -34,7 +34,7 @@ export class TestsController {
 
   @Get(':id/with-answers')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] To\'g\'ri javoblar bilan test' })
   findOneWithAnswers(@Param('id', ParseIntPipe) id: number) {
@@ -43,7 +43,7 @@ export class TestsController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] Yangi test yaratish' })
   create(@Body() dto: CreateTestDto) {
@@ -58,7 +58,7 @@ export class TestsController {
   })
   submit(
     @Param('id', ParseIntPipe) testId: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Body() dto: SubmitTestDto,
   ) {
     return this.testsService.submit(testId, userId, dto);
@@ -70,7 +70,7 @@ export class TestsController {
   @ApiOperation({ summary: '[Auth] Test urinishi tafsilotlari' })
   getAttemptDetails(
     @Param('attemptId', ParseIntPipe) attemptId: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.testsService.getAttemptDetails(attemptId, userId, role);

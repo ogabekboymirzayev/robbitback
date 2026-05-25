@@ -73,7 +73,7 @@ export class CoursesController {
   @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] Yangi kurs yaratish' })
-  create(@Body() dto: CreateCourseDto, @CurrentUser('id') userId: number) {
+  create(@Body() dto: CreateCourseDto, @CurrentUser('id') userId: string) {
     return this.coursesService.create(dto, userId);
   }
 
@@ -95,7 +95,7 @@ export class CoursesController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCourseDto,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.coursesService.update(id, dto, userId, role);
@@ -126,7 +126,7 @@ export class CoursesController {
   @ApiOperation({ summary: '[Admin/Mentor] Kursni o\'chirish' })
   remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.coursesService.remove(id, userId, role);
@@ -139,7 +139,7 @@ export class CoursesController {
   @ApiOperation({ summary: '[Auth] Kursga baho berish / sharh qoldirish' })
   createReview(
     @Param('id', ParseIntPipe) courseId: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Body() dto: CreateReviewDto,
   ) {
     return this.coursesService.createReview(courseId, userId, dto);

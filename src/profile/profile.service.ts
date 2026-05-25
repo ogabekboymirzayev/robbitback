@@ -13,7 +13,7 @@ import * as path from 'path';
 export class ProfileService {
   constructor(private prisma: PrismaService) {}
 
-  async getProfile(userId: number) {
+  async getProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -41,7 +41,7 @@ export class ProfileService {
     return user;
   }
 
-  async updateProfile(userId: number, dto: UpdateProfileDto) {
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
     return this.prisma.user.update({
       where: { id: userId },
       data: dto,
@@ -60,7 +60,7 @@ export class ProfileService {
     });
   }
 
-  async changePassword(userId: number, dto: ChangePasswordDto) {
+  async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
 
@@ -75,7 +75,7 @@ export class ProfileService {
     return { message: 'Parol muvaffaqiyatli o\'zgartirildi' };
   }
 
-  async uploadAvatar(userId: number, filename: string) {
+  async uploadAvatar(userId: string, filename: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
 
@@ -93,7 +93,7 @@ export class ProfileService {
     });
   }
 
-  async deleteAvatar(userId: number) {
+  async deleteAvatar(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
     if (user.avatar) {
@@ -107,7 +107,7 @@ export class ProfileService {
     });
   }
 
-  async getTestHistory(userId: number, page = 1, limit = 10) {
+  async getTestHistory(userId: string, page = 1, limit = 10) {
     const skip = (page - 1) * limit;
     const [data, total] = await Promise.all([
       this.prisma.testAttempt.findMany({
@@ -131,7 +131,7 @@ export class ProfileService {
     };
   }
 
-  async getCertificates(userId: number) {
+  async getCertificates(userId: string) {
     return this.prisma.certificate.findMany({
       where: { userId },
       orderBy: { issuedAt: 'desc' },
@@ -172,7 +172,7 @@ export class ProfileService {
     return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  async changeUserRole(targetId: number, role: string) {
+  async changeUserRole(targetId: string, role: string) {
     return this.prisma.user.update({
       where: { id: targetId },
       data: { role: role as any },

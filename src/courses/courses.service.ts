@@ -15,7 +15,7 @@ import {
 export class CoursesService {
   constructor(private prisma: PrismaService) {}
 
-  async create(dto: CreateCourseDto, mentorId: number) {
+  async create(dto: CreateCourseDto, mentorId: string) {
     return this.prisma.course.create({
       data: { ...dto, mentorId },
       include: { category: true },
@@ -100,19 +100,19 @@ export class CoursesService {
     return course;
   }
 
-  async update(id: number, dto: UpdateCourseDto, userId: number, role: string) {
+  async update(id: number, dto: UpdateCourseDto, userId: string, role: string) {
     const course = await this.prisma.course.findUnique({ where: { id } });
     if (!course) throw new NotFoundException('Kurs topilmadi');
-    if (role !== 'super_admin' && course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && course.mentorId !== userId) {
       throw new ForbiddenException('Siz bu kursni tahrirlay olmaysiz');
     }
     return this.prisma.course.update({ where: { id }, data: dto });
   }
 
-  async remove(id: number, userId: number, role: string) {
+  async remove(id: number, userId: string, role: string) {
     const course = await this.prisma.course.findUnique({ where: { id } });
     if (!course) throw new NotFoundException('Kurs topilmadi');
-    if (role !== 'super_admin' && course.mentorId !== userId) {
+    if (role !== 'SUPER_ADMIN' && course.mentorId !== userId) {
       throw new ForbiddenException('Siz bu kursni o\'chira olmaysiz');
     }
     return this.prisma.course.delete({ where: { id } });
@@ -132,7 +132,7 @@ export class CoursesService {
     });
   }
 
-  async createReview(courseId: number, userId: number, dto: CreateReviewDto) {
+  async createReview(courseId: number, userId: string, dto: CreateReviewDto) {
     const course = await this.prisma.course.findUnique({ where: { id: courseId } });
     if (!course) throw new NotFoundException('Kurs topilmadi');
 

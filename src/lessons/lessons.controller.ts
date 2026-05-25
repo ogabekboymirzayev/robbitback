@@ -23,7 +23,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Response } from "express";
+import type { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
 import { LessonsService } from './lessons.service';
@@ -97,12 +97,12 @@ export class LessonsController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] Yangi dars yaratish' })
   create(
     @Body() dto: CreateLessonDto,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.lessonsService.create(dto, userId, role);
@@ -110,7 +110,7 @@ export class LessonsController {
 
   @Post(':id/video')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: '[Admin/Mentor] Darsga video yuklash' })
@@ -135,7 +135,7 @@ export class LessonsController {
   uploadVideo(
     @Param('id', ParseIntPipe) id: number,
     @UploadedFile() file: Express.Multer.File,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.lessonsService.uploadVideo(id, file.filename, userId, role);
@@ -143,13 +143,13 @@ export class LessonsController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] Darsni yangilash' })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateLessonDto,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.lessonsService.update(id, dto, userId, role);
@@ -157,12 +157,12 @@ export class LessonsController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('super_admin', 'mentor')
+  @Roles('SUPER_ADMIN', 'MENTOR')
   @ApiBearerAuth()
   @ApiOperation({ summary: '[Admin/Mentor] Darsni o\'chirish' })
   remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role: string,
   ) {
     return this.lessonsService.remove(id, userId, role);
@@ -174,7 +174,7 @@ export class LessonsController {
   @ApiOperation({ summary: '[Auth] Darsni ko\'rilgan deb belgilash' })
   markProgress(
     @Param('id', ParseIntPipe) lessonId: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
   ) {
     return this.lessonsService.markProgress(lessonId, userId);
   }
@@ -185,7 +185,7 @@ export class LessonsController {
   @ApiOperation({ summary: '[Auth] Kurs bo\'yicha progress foizi' })
   getCourseProgress(
     @Param('courseId', ParseIntPipe) courseId: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
   ) {
     return this.lessonsService.getCourseProgress(courseId, userId);
   }

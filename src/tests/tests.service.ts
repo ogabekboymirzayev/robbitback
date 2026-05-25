@@ -58,7 +58,7 @@ export class TestsService {
     return test;
   }
 
-  async submit(testId: number, userId: number, dto: SubmitTestDto) {
+  async submit(testId: number, userId: string, dto: SubmitTestDto) {
     const test = await this.prisma.test.findUnique({
       where: { id: testId },
       include: { questions: true },
@@ -72,7 +72,6 @@ export class TestsService {
     let maxCombo = 0;
     const answerResults: any[] = [];
 
-    // Process multiple_choice and open_ended
     for (const ans of dto.answers) {
       const question = questionMap.get(ans.questionId) as any;
       if (!question) continue;
@@ -85,7 +84,6 @@ export class TestsService {
           question.correctAnswer?.trim().toLowerCase() ===
           ans.answer.trim().toLowerCase();
       } else if (question.type === 'open_ended' || question.type === 'code') {
-        // AI evaluation for open/code questions
         try {
           const eval_result = await this.aiService.evaluateAnswer({
             question: question.text,
@@ -120,7 +118,6 @@ export class TestsService {
     const percentage =
       totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
 
-    // AI overall analysis
     let aiAnalysis = '';
     try {
       aiAnalysis = await this.aiService.generateTestAnalysis({
@@ -167,7 +164,7 @@ export class TestsService {
     };
   }
 
-  async getAttemptDetails(attemptId: number, userId: number, role: string) {
+  async getAttemptDetails(attemptId: number, userId: string, role: string) {
     const attempt = await this.prisma.testAttempt.findUnique({
       where: { id: attemptId },
       include: {
@@ -182,7 +179,11 @@ export class TestsService {
       },
     });
     if (!attempt) throw new NotFoundException('Urinish topilmadi');
-    if (role !== 'super_admin' && role !== 'mentor' && attempt.userId !== userId) {
+    if (
+      role !== 'SUPER_ADMIN' &&
+      role !== 'MENTOR' &&
+      attempt.userId !== userId
+    ) {
       throw new NotFoundException('Urinish topilmadi');
     }
     return attempt;

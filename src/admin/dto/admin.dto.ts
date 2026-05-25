@@ -33,7 +33,7 @@ export class ResetPasswordDto {
     /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/,
     {
       message:
-        'Password must have uppercase, number, and special character',
+        'Parolda katta harf, raqam va maxsus belgi bo‘lishi kerak',
     },
   )
   newPassword: string;

@@ -15,12 +15,13 @@ export class RegisterDto {
   @MinLength(3)
   @MaxLength(30)
   @Matches(/^[a-zA-Z0-9_]+$/, {
-    message: 'Username can only contain letters, numbers, and underscores',
+    message:
+      'Foydalanuvchi nomida faqat harflar, raqamlar va pastki chiziq bo‘lishi mumkin',
   })
   username: string;
 
   @ApiProperty({ example: 'admin@robbit.uz' })
-  @IsEmail({}, { message: 'Invalid email format' })
+  @IsEmail({}, { message: 'Email formati noto‘g‘ri' })
   email: string;
 
   /**
@@ -39,7 +40,7 @@ export class RegisterDto {
     /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/,
     {
       message:
-        'Password must contain at least one uppercase letter, one number, and one special character',
+        'Parolda kamida bitta katta harf, bitta raqam va bitta maxsus belgi bo‘lishi kerak',
     },
   )
   password: string;

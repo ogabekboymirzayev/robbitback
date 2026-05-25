@@ -33,7 +33,7 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt') {
     });
 
     if (!user || !user.isActive) {
-      throw new UnauthorizedException('User not found or deactivated');
+      throw new UnauthorizedException('Foydalanuvchi topilmadi yoki faolsizlantirilgan');
     }
 
     return user;

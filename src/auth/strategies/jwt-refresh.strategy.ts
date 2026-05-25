@@ -23,7 +23,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
     const refreshToken = authHeader?.split(' ')[1];
 
     if (!refreshToken) {
-      throw new UnauthorizedException('Refresh token missing');
+      throw new UnauthorizedException('Yangilash tokeni topilmadi');
     }
 
     const user = await this.prisma.user.findUnique({
@@ -31,7 +31,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
     });
 
     if (!user || !user.refreshToken) {
-      throw new UnauthorizedException('Access denied');
+      throw new UnauthorizedException('Kirish rad etildi');
     }
 
     return { ...user, refreshToken };
